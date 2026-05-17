@@ -11,7 +11,7 @@ export function CanvasRoot() {
       gl={{ antialias: true }}
       camera={{
         position: [0, 0, 14],
-        zoom: 58,
+        zoom: 70,
         near: 0.1,
         far: 100,
       }}

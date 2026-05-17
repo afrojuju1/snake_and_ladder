@@ -66,19 +66,27 @@ export function Die() {
       groupRef.current.rotation.x += delta * 7.4
       groupRef.current.rotation.y += delta * 9.2
       groupRef.current.rotation.z += delta * 5.6
+      groupRef.current.position.y = 0.18 + Math.sin(Date.now() * 0.02) * 0.12
+      groupRef.current.scale.setScalar(1.08)
       return
     }
 
+    groupRef.current.position.y = MathUtils.lerp(groupRef.current.position.y, 0, 0.1)
+    groupRef.current.scale.setScalar(MathUtils.lerp(groupRef.current.scale.x, 1, 0.12))
     groupRef.current.rotation.x = MathUtils.lerp(groupRef.current.rotation.x, -0.28, 0.09)
     groupRef.current.rotation.y = MathUtils.lerp(groupRef.current.rotation.y, 0.72, 0.09)
     groupRef.current.rotation.z = MathUtils.lerp(groupRef.current.rotation.z, 0.18, 0.09)
   })
 
   return (
-    <group position={[6.25, 0.88, 3.55]}>
+    <group position={[6.35, 0.88, 3.65]}>
+      <mesh position={[0, -0.52, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.54, 0.66, 36]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={phase === 'rolling' ? 0.34 : 0.16} />
+      </mesh>
       <group ref={groupRef}>
         <RoundedBox args={[0.9, 0.9, 0.9]} radius={0.1} smoothness={5} castShadow>
-          <meshStandardMaterial color="#fbfaf3" roughness={0.42} metalness={0.04} />
+          <meshStandardMaterial color="#fbfaf3" roughness={0.28} metalness={0.08} />
         </RoundedBox>
         {pipLayouts[face].map(([x, z], index) => (
           <mesh

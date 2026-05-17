@@ -19,9 +19,11 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
   const phase = useGameStore((state) => state.phase)
   const pendingTurn = useGameStore((state) => state.pendingTurn)
   const completeTurn = useGameStore((state) => state.completeTurn)
+  const currentPlayerIndex = useGameStore((state) => state.currentPlayerIndex)
   const isAnimating =
     pendingTurn?.playerId === player.id &&
     (phase === 'moving' || phase === 'resolvingLink')
+  const isCurrent = currentPlayerIndex === playerIndex
   const labelTexture = useMemo(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 96
@@ -66,7 +68,14 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
   }, [isAnimating, pendingTurn?.playerId])
 
   useFrame((_, delta) => {
-    if (!groupRef.current || !isAnimating || !pendingTurn || completedRef.current) {
+    if (!groupRef.current) {
+      return
+    }
+
+    if (!isAnimating || !pendingTurn || completedRef.current) {
+      groupRef.current.rotation.y += delta * (isCurrent ? 0.9 : 0.28)
+      const base = getTokenPoint(player.position, playerIndex)
+      groupRef.current.position.y = base[1] + (isCurrent ? Math.sin(Date.now() * 0.004) * 0.025 : 0)
       return
     }
 
@@ -92,26 +101,38 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
     const t = Math.min(1, progressRef.current)
     const eased = MathUtils.smoothstep(t, 0, 1)
     groupRef.current.position.lerpVectors(from, to, eased)
-    groupRef.current.position.y += Math.sin(eased * Math.PI) * 0.16
+    groupRef.current.position.y += Math.sin(eased * Math.PI) * 0.24
+    groupRef.current.scale.setScalar(1 + Math.sin(eased * Math.PI) * 0.08)
 
     if (t >= 1) {
       stepRef.current += 1
       progressRef.current = 0
+      groupRef.current.scale.setScalar(1)
     }
   })
 
   return (
     <group ref={groupRef} position={getTokenPoint(player.position, playerIndex)}>
-      <mesh castShadow position={[0, 0.16, 0]}>
+      {isCurrent && (
+        <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.26, 0.34, 32]} />
+          <meshBasicMaterial color={player.color} transparent opacity={0.55} />
+        </mesh>
+      )}
+      <mesh castShadow position={[0, 0.15, 0]}>
         <cylinderGeometry args={[0.17, 0.22, 0.18, 24]} />
-        <meshStandardMaterial color={player.color} roughness={0.5} metalness={0.05} />
+        <meshStandardMaterial color={player.color} roughness={0.34} metalness={0.12} />
       </mesh>
-      <mesh castShadow position={[0, 0.38, 0]}>
+      <mesh castShadow position={[0, 0.37, 0]}>
         <sphereGeometry args={[0.18, 24, 24]} />
-        <meshStandardMaterial color={player.color} roughness={0.46} metalness={0.08} />
+        <meshStandardMaterial color={player.color} roughness={0.28} metalness={0.16} />
+      </mesh>
+      <mesh castShadow position={[0, 0.55, 0]}>
+        <coneGeometry args={[0.13, 0.22, 24]} />
+        <meshStandardMaterial color="#fff3a8" roughness={0.38} metalness={0.16} />
       </mesh>
       <mesh
-        position={[0, 0.68, 0]}
+        position={[0, 0.78, 0]}
         rotation={[-0.82, 0, 0]}
       >
         <planeGeometry args={[0.28, 0.28]} />

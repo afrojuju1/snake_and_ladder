@@ -1,3 +1,4 @@
+import { AudioEffects } from './AudioEffects'
 import { CanvasRoot } from '../scene/CanvasRoot'
 import { Hud } from '../ui/Hud'
 
@@ -8,6 +9,7 @@ export default function App() {
         <CanvasRoot />
       </section>
       <Hud />
+      <AudioEffects />
     </main>
   )
 }
