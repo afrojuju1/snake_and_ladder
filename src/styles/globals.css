@@ -1,0 +1,315 @@
+@import './tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100svh;
+  overflow: hidden;
+  color: var(--ink);
+  background:
+    linear-gradient(135deg, rgba(29, 127, 99, 0.18), transparent 34%),
+    linear-gradient(315deg, rgba(217, 159, 56, 0.16), transparent 28%),
+    var(--background);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+.game-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 12px;
+  width: 100%;
+  height: 100svh;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.scene-panel {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hud-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  margin: 0;
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(18px);
+}
+
+.hud-header {
+  padding: 6px 4px 2px;
+}
+
+.game-label,
+.eyebrow {
+  display: block;
+  color: var(--green-dark);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.hud-header h1 {
+  max-width: 12ch;
+  margin-top: 4px;
+  color: var(--ink);
+  font-size: 36px;
+  font-weight: 850;
+  line-height: 0.95;
+}
+
+.hud-card {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-solid);
+}
+
+.hud-card h2 {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.roll-card {
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: center;
+}
+
+.roll-card .primary-action,
+.roll-card .phase-copy {
+  grid-column: 1 / -1;
+}
+
+.roll-face {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  place-items: center;
+  border: 2px solid #282014;
+  border-radius: 8px;
+  color: #17130e;
+  background: #ffffff;
+  font-size: 32px;
+  font-weight: 850;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.08);
+}
+
+.primary-action,
+.secondary-action,
+.segmented button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 800;
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    background 160ms ease;
+}
+
+.primary-action {
+  color: #fffaf0;
+  background: var(--green-dark);
+}
+
+.secondary-action {
+  width: 100%;
+  color: var(--green-dark);
+  background: rgba(29, 127, 99, 0.12);
+}
+
+.primary-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.primary-action:not(:disabled):hover,
+.secondary-action:hover,
+.segmented button:hover {
+  transform: translateY(-1px);
+}
+
+.phase-copy,
+.muted {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.player-list {
+  display: grid;
+  gap: 8px;
+}
+
+.player-row {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.48);
+  font-size: 14px;
+}
+
+.player-row.active {
+  border-color: rgba(29, 127, 99, 0.32);
+  color: var(--ink);
+  background: rgba(29, 127, 99, 0.1);
+}
+
+.player-dot {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.86);
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.compact-card {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.segmented button {
+  color: var(--ink);
+  background: rgba(32, 51, 42, 0.08);
+}
+
+.segmented button.selected {
+  color: #fffaf0;
+  background: var(--amber);
+}
+
+.move-log ol {
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  margin: 0;
+  padding: 0 0 0 18px;
+  overflow: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.winner-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(12, 20, 15, 0.52);
+}
+
+.winner-dialog {
+  display: grid;
+  gap: 18px;
+  width: min(360px, 100%);
+  padding: 22px;
+  border-radius: 8px;
+  background: var(--panel-solid);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.winner-dialog h2 {
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+@media (max-width: 940px) {
+  body {
+    overflow: auto;
+  }
+
+  .game-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(420px, 62svh) auto;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .hud-panel {
+    height: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .game-shell {
+    grid-template-rows: minmax(360px, 56svh) auto;
+  }
+
+  .hud-header h1 {
+    max-width: none;
+    font-size: 30px;
+  }
+
+  .roll-card {
+    grid-template-columns: minmax(0, 1fr) 56px;
+  }
+
+  .roll-face {
+    width: 56px;
+    height: 56px;
+    font-size: 28px;
+  }
+}

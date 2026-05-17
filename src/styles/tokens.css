@@ -1,0 +1,15 @@
+:root {
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --background: #e8efe9;
+  --ink: #162019;
+  --muted: #68746d;
+  --panel: rgba(255, 252, 244, 0.92);
+  --panel-solid: #fffaf0;
+  --line: rgba(43, 35, 25, 0.14);
+  --green: #1d7f63;
+  --green-dark: #15553f;
+  --amber: #d99f38;
+  --red: #c74534;
+  --blue: #2569d8;
+  --shadow: 0 20px 60px rgba(27, 37, 30, 0.18);
+}
