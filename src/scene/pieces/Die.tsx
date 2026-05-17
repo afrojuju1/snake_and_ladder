@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { Group, MathUtils } from 'three'
 import { useGameStore } from '../../game/gameStore'
+import { useThemeConfig } from '../../theme/themeStore'
 
 const pipLayouts: Record<number, Array<[number, number]>> = {
   1: [[0, 0]],
@@ -39,6 +40,7 @@ const pipLayouts: Record<number, Array<[number, number]>> = {
 }
 
 export function Die() {
+  const theme = useThemeConfig()
   const groupRef = useRef<Group>(null)
   const phase = useGameStore((state) => state.phase)
   const currentRoll = useGameStore((state) => state.currentRoll)
@@ -82,11 +84,11 @@ export function Die() {
     <group position={[6.35, 0.88, 3.65]}>
       <mesh position={[0, -0.52, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.54, 0.66, 36]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={phase === 'rolling' ? 0.34 : 0.16} />
+        <meshBasicMaterial color={theme.board.goalRing} transparent opacity={phase === 'rolling' ? 0.42 : 0.18} />
       </mesh>
       <group ref={groupRef}>
         <RoundedBox args={[0.9, 0.9, 0.9]} radius={0.1} smoothness={5} castShadow>
-          <meshStandardMaterial color="#fbfaf3" roughness={0.28} metalness={0.08} />
+          <meshStandardMaterial color={theme.id === 'arcade' ? '#ecfdff' : '#fbfaf3'} roughness={0.28} metalness={0.08} />
         </RoundedBox>
         {pipLayouts[face].map(([x, z], index) => (
           <mesh
@@ -95,7 +97,7 @@ export function Die() {
             rotation={[Math.PI / 2, 0, 0]}
           >
             <cylinderGeometry args={[0.055, 0.055, 0.018, 18]} />
-            <meshStandardMaterial color="#151515" roughness={0.5} />
+            <meshStandardMaterial color={theme.id === 'arcade' ? '#24173c' : '#151515'} roughness={0.5} />
           </mesh>
         ))}
       </group>

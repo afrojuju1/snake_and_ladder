@@ -7,12 +7,17 @@ interface GameStore {
   phase: GamePhase
   playerCount: number
   players: Player[]
+  audioEnabled: boolean
   currentPlayerIndex: number
   currentRoll: number | null
   pendingTurn: TurnResult | null
   winnerId: PlayerId | null
   turnLog: string[]
   setPlayerCount: (count: number) => void
+  updatePlayerName: (playerId: PlayerId, name: string) => void
+  updatePlayerColor: (playerId: PlayerId, color: string) => void
+  toggleAudio: () => void
+  startGame: () => void
   rollTurn: () => void
   startMovement: () => void
   completeTurn: () => void
@@ -21,11 +26,16 @@ interface GameStore {
 
 const DEFAULT_PLAYER_COUNT = 2
 
-function makeInitialState(playerCount = DEFAULT_PLAYER_COUNT) {
+function makeInitialState(
+  playerCount = DEFAULT_PLAYER_COUNT,
+  players = createPlayers(playerCount),
+  audioEnabled = true,
+) {
   return {
-    phase: 'awaitingRoll' as GamePhase,
+    phase: 'setup' as GamePhase,
     playerCount,
-    players: createPlayers(playerCount),
+    players,
+    audioEnabled,
     currentPlayerIndex: 0,
     currentRoll: null,
     pendingTurn: null,
@@ -38,7 +48,51 @@ export const useGameStore = create<GameStore>((set, get) => ({
   ...makeInitialState(),
 
   setPlayerCount: (count) => {
-    set(makeInitialState(count))
+    const currentPlayers = get().players
+    const nextPlayers = createPlayers(count).map((player, index) => ({
+      ...player,
+      name: currentPlayers[index]?.name || player.name,
+      color: currentPlayers[index]?.color || player.color,
+    }))
+
+    set(makeInitialState(count, nextPlayers, get().audioEnabled))
+  },
+
+  updatePlayerName: (playerId, name) => {
+    set((state) => ({
+      players: state.players.map((player) =>
+        player.id === playerId ? { ...player, name: name.slice(0, 18) } : player,
+      ),
+    }))
+  },
+
+  updatePlayerColor: (playerId, color) => {
+    set((state) => ({
+      players: state.players.map((player) =>
+        player.id === playerId ? { ...player, color } : player,
+      ),
+    }))
+  },
+
+  toggleAudio: () => {
+    set((state) => ({ audioEnabled: !state.audioEnabled }))
+  },
+
+  startGame: () => {
+    const state = get()
+    set({
+      phase: 'awaitingRoll',
+      players: state.players.map((player, index) => ({
+        ...player,
+        name: player.name.trim() || `Player ${index + 1}`,
+        position: 0,
+      })),
+      currentPlayerIndex: 0,
+      currentRoll: null,
+      pendingTurn: null,
+      winnerId: null,
+      turnLog: [],
+    })
   },
 
   rollTurn: () => {
@@ -109,6 +163,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   restart: () => {
-    set(makeInitialState(get().playerCount))
+    const state = get()
+    set(
+      makeInitialState(
+        state.playerCount,
+        state.players.map((player) => ({ ...player, position: 0 })),
+        state.audioEnabled,
+      ),
+    )
   },
 }))

@@ -1,20 +1,22 @@
 import { RoundedBox } from '@react-three/drei'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { CanvasTexture } from 'three'
 import { getCellColumn, getCellPoint, getCellRow } from '../../game/movement'
+import { useThemeConfig } from '../../theme/themeStore'
 
 interface CellProps {
   cell: number
 }
 
 export function Cell({ cell }: CellProps) {
+  const theme = useThemeConfig()
   const position = getCellPoint(cell, 0)
   const row = getCellRow(cell)
   const column = getCellColumn(cell)
   const isCorner = cell === 1 || cell === 100
   const isAlt = (row + column) % 2 === 0
-  const color = isCorner ? '#f3cc62' : isAlt ? '#f5efe1' : '#bfd8bf'
-  const rimColor = isCorner ? '#d1a73f' : isAlt ? '#e7decb' : '#a9c7ab'
+  const color = isCorner ? theme.board.corner : isAlt ? theme.board.tileA : theme.board.tileB
+  const rimColor = isCorner ? theme.board.cornerRim : isAlt ? theme.board.rimA : theme.board.rimB
   const labelTexture = useMemo(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 128
@@ -23,7 +25,7 @@ export function Cell({ cell }: CellProps) {
 
     if (context) {
       context.clearRect(0, 0, canvas.width, canvas.height)
-      context.fillStyle = '#20332a'
+      context.fillStyle = theme.board.label
       context.font = '700 42px system-ui, sans-serif'
       context.textAlign = 'center'
       context.textBaseline = 'middle'
@@ -33,7 +35,9 @@ export function Cell({ cell }: CellProps) {
     const texture = new CanvasTexture(canvas)
     texture.needsUpdate = true
     return texture
-  }, [cell])
+  }, [cell, theme.board.label])
+
+  useEffect(() => () => labelTexture.dispose(), [labelTexture])
 
   return (
     <group position={position}>

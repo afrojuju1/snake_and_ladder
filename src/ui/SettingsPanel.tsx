@@ -1,6 +1,7 @@
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/constants'
 import { useGameStore } from '../game/gameStore'
 import { useCameraStore } from '../scene/camera/cameraStore'
+import { ThemeSelector } from './ThemeSelector'
 
 const playerOptions = Array.from(
   { length: MAX_PLAYERS - MIN_PLAYERS + 1 },
@@ -31,6 +32,10 @@ export function SettingsPanel() {
             {count}
           </button>
         ))}
+      </div>
+      <div className="setup-block">
+        <span className="setup-label">Theme</span>
+        <ThemeSelector compact />
       </div>
       <div className="segmented camera-toggle" aria-label="Camera view">
         <button

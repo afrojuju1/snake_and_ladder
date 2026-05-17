@@ -52,18 +52,19 @@ export function AudioEffects() {
   const phase = useGameStore((state) => state.phase)
   const currentRoll = useGameStore((state) => state.currentRoll)
   const latestLog = useGameStore((state) => state.turnLog[0])
+  const audioEnabled = useGameStore((state) => state.audioEnabled)
   const previousRollRef = useRef<number | null>(null)
   const previousLogRef = useRef<string | undefined>(undefined)
 
   useEffect(() => {
-    if (phase === 'rolling' && currentRoll !== previousRollRef.current) {
+    if (audioEnabled && phase === 'rolling' && currentRoll !== previousRollRef.current) {
       previousRollRef.current = currentRoll
       playTone('roll')
     }
-  }, [currentRoll, phase])
+  }, [audioEnabled, currentRoll, phase])
 
   useEffect(() => {
-    if (!latestLog || latestLog === previousLogRef.current) {
+    if (!audioEnabled || !latestLog || latestLog === previousLogRef.current) {
       return
     }
 
@@ -80,7 +81,7 @@ export function AudioEffects() {
     } else {
       playTone('move')
     }
-  }, [latestLog])
+  }, [audioEnabled, latestLog])
 
   return null
 }
