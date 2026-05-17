@@ -1,7 +1,9 @@
-import { Sphere } from '@react-three/drei'
-import { useMemo } from 'react'
-import { CatmullRomCurve3, Quaternion, Vector3 } from 'three'
+import { Sparkles, Sphere } from '@react-three/drei'
+import { useFrame } from '@react-three/fiber'
+import { useMemo, useRef } from 'react'
+import { CatmullRomCurve3, Mesh, Quaternion, Vector3 } from 'three'
 import { ladders, snakes } from '../../game/boardConfig'
+import { useGameStore } from '../../game/gameStore'
 import { getCellPoint } from '../../game/movement'
 import { type GameTheme } from '../../theme/themes'
 import { useThemeConfig } from '../../theme/themeStore'
@@ -46,6 +48,12 @@ function Ladder({
   endCell: number
   theme: GameTheme
 }) {
+  const phase = useGameStore((state) => state.phase)
+  const pendingTurn = useGameStore((state) => state.pendingTurn)
+  const isActive =
+    pendingTurn?.link?.type === 'ladder' &&
+    pendingTurn.link.start === startCell &&
+    (phase === 'moving' || phase === 'resolvingLink')
   const start = new Vector3(...getCellPoint(startCell, 0.38))
   const end = new Vector3(...getCellPoint(endCell, 0.38))
   const direction = new Vector3().subVectors(end, start).normalize()
@@ -88,6 +96,27 @@ function Ladder({
       <Sphere args={[0.11, 16, 16]} position={end}>
         <meshStandardMaterial color={theme.ladder.cap} roughness={0.38} metalness={theme.ladder.metalness} />
       </Sphere>
+      {isActive && (
+        <>
+          <CylinderBetween
+            start={start.clone().lerp(end, 0.08)}
+            end={start.clone().lerp(end, 0.92)}
+            radius={0.022}
+            color={theme.lights.cool}
+            metalness={0.12}
+          />
+          <Sparkles
+            count={26}
+            color={theme.lights.cool}
+            opacity={0.72}
+            scale={[Math.max(1, start.distanceTo(end) * 0.24), 0.8, Math.max(1, start.distanceTo(end) * 0.24)]}
+            size={2.1}
+            speed={0.85}
+            position={start.clone().lerp(end, 0.5)}
+          />
+          <pointLight color={theme.lights.cool} intensity={1.15} distance={2.8} position={start.clone().lerp(end, 0.5)} />
+        </>
+      )}
     </group>
   )
 }
@@ -101,6 +130,13 @@ function SnakePath({
   endCell: number
   theme: GameTheme
 }) {
+  const headRef = useRef<Mesh>(null)
+  const phase = useGameStore((state) => state.phase)
+  const pendingTurn = useGameStore((state) => state.pendingTurn)
+  const isActive =
+    pendingTurn?.link?.type === 'snake' &&
+    pendingTurn.link.start === startCell &&
+    (phase === 'moving' || phase === 'resolvingLink')
   const curve = useMemo(() => {
     const start = new Vector3(...getCellPoint(startCell, 0.46))
     const end = new Vector3(...getCellPoint(endCell, 0.4))
@@ -120,6 +156,17 @@ function SnakePath({
   const tail = curve.getPoint(1)
   const eyeLeft = head.clone().add(new Vector3(-0.07, 0.08, 0.08))
   const eyeRight = head.clone().add(new Vector3(0.07, 0.08, 0.08))
+
+  useFrame((state) => {
+    if (headRef.current) {
+      headRef.current.position.y = head.y + Math.sin(state.clock.elapsedTime * (isActive ? 9 : 2.6)) * (isActive ? 0.08 : 0.025)
+      headRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 2.2) * (isActive ? 0.42 : 0.16)
+      headRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 3.3) * (isActive ? 0.18 : 0.06)
+      headRef.current.scale.setScalar(
+        1 + Math.sin(state.clock.elapsedTime * (isActive ? 7.5 : 2.2)) * (isActive ? 0.12 : 0.035),
+      )
+    }
+  })
 
   return (
     <group>
@@ -142,9 +189,16 @@ function SnakePath({
           </Sphere>
         )
       })}
-      <Sphere args={[0.15, 18, 18]} position={head}>
-        <meshStandardMaterial color={theme.snake.head} roughness={0.36} metalness={theme.id === 'arcade' ? 0.14 : 0.08} />
-      </Sphere>
+      <mesh ref={headRef} castShadow position={head}>
+        <sphereGeometry args={[isActive ? 0.19 : 0.15, 18, 18]} />
+        <meshStandardMaterial
+          color={theme.snake.head}
+          emissive={theme.snake.emissive}
+          emissiveIntensity={isActive ? 0.42 : 0.08}
+          roughness={0.36}
+          metalness={theme.id === 'arcade' ? 0.14 : 0.08}
+        />
+      </mesh>
       <Sphere args={[0.042, 12, 12]} position={eyeLeft}>
         <meshStandardMaterial color={theme.snake.eye} roughness={0.2} />
       </Sphere>
@@ -160,6 +214,20 @@ function SnakePath({
       <Sphere args={[0.08, 14, 14]} position={tail}>
         <meshStandardMaterial color={theme.snake.tail} roughness={0.42} metalness={0.04} />
       </Sphere>
+      {isActive && (
+        <>
+          <Sparkles
+            count={24}
+            color={theme.snake.accent}
+            opacity={0.74}
+            scale={[1.2, 0.8, 1.2]}
+            size={2}
+            speed={0.95}
+            position={head.clone().add(new Vector3(0, 0.16, 0))}
+          />
+          <pointLight color={theme.snake.accent} intensity={1.1} distance={2.3} position={head.clone().add(new Vector3(0, 0.22, 0))} />
+        </>
+      )}
     </group>
   )
 }

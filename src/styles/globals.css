@@ -595,10 +595,6 @@ p {
   gap: 6px;
 }
 
-.camera-toggle {
-  grid-template-columns: repeat(2, 1fr);
-}
-
 .segmented button {
   color: var(--ink);
   background: rgba(32, 51, 42, 0.08);

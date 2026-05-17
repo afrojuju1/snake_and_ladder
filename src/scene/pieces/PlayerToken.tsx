@@ -5,6 +5,7 @@ import { TOKEN_MOVE_SECONDS } from '../../game/constants'
 import { useGameStore } from '../../game/gameStore'
 import { getTokenPoint } from '../../game/movement'
 import type { Player } from '../../game/types'
+import { useCameraStore } from '../camera/cameraStore'
 
 interface PlayerTokenProps {
   player: Player
@@ -20,6 +21,7 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
   const pendingTurn = useGameStore((state) => state.pendingTurn)
   const completeTurn = useGameStore((state) => state.completeTurn)
   const currentPlayerIndex = useGameStore((state) => state.currentPlayerIndex)
+  const setFocusPoint = useCameraStore((state) => state.setFocusPoint)
   const isAnimating =
     pendingTurn?.playerId === player.id &&
     (phase === 'moving' || phase === 'resolvingLink')
@@ -76,6 +78,13 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
       groupRef.current.rotation.y += delta * (isCurrent ? 0.9 : 0.28)
       const base = getTokenPoint(player.position, playerIndex)
       groupRef.current.position.y = base[1] + (isCurrent ? Math.sin(Date.now() * 0.004) * 0.025 : 0)
+      if (isCurrent) {
+        setFocusPoint([
+          groupRef.current.position.x,
+          groupRef.current.position.y,
+          groupRef.current.position.z,
+        ])
+      }
       return
     }
 
@@ -103,6 +112,11 @@ export function PlayerToken({ player, playerIndex }: PlayerTokenProps) {
     groupRef.current.position.lerpVectors(from, to, eased)
     groupRef.current.position.y += Math.sin(eased * Math.PI) * 0.24
     groupRef.current.scale.setScalar(1 + Math.sin(eased * Math.PI) * 0.08)
+    setFocusPoint([
+      groupRef.current.position.x,
+      groupRef.current.position.y,
+      groupRef.current.position.z,
+    ])
 
     if (t >= 1) {
       stepRef.current += 1
