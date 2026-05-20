@@ -59,6 +59,13 @@ export function SettingsPanel() {
         >
           Top
         </button>
+        <button
+          type="button"
+          className={cameraMode === 'explore' ? 'selected' : ''}
+          onClick={() => setCameraMode('explore')}
+        >
+          Explore
+        </button>
       </div>
       <button className="secondary-action" type="button" onClick={restart}>
         Restart

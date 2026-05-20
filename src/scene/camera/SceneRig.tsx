@@ -11,6 +11,7 @@ const ROTATIONS = {
   cinematic: [1.08, 0.04, -0.08],
   adventure: [0.78, 0.08, -0.12],
   top: [Math.PI / 2, 0, 0],
+  explore: [0, 0, 0],
 } as const
 
 export function SceneRig({ children }: SceneRigProps) {

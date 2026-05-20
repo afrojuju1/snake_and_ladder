@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import type { CellPoint } from '../../game/movement'
 
-export type CameraMode = 'cinematic' | 'adventure' | 'top'
+export type CameraMode = 'cinematic' | 'adventure' | 'top' | 'explore'
 
 interface CameraStore {
   cameraMode: CameraMode

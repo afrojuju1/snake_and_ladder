@@ -114,6 +114,13 @@ export function PreGameSetup() {
               >
                 Top
               </button>
+              <button
+                type="button"
+                className={cameraMode === 'explore' ? 'selected' : ''}
+                onClick={() => setCameraMode('explore')}
+              >
+                Explore
+              </button>
             </div>
           </div>
 

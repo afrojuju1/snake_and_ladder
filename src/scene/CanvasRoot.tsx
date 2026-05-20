@@ -1,23 +1,20 @@
 import { Canvas } from '@react-three/fiber'
 import { BoardScene } from './BoardScene'
+import { ExplorerControls } from './camera/ExplorerControls'
 import { ResponsiveCamera } from './camera/ResponsiveCamera'
+import { SceneCameras } from './camera/SceneCameras'
 
 export function CanvasRoot() {
   return (
     <Canvas
-      orthographic
       shadows="basic"
       dpr={[1, 2]}
       gl={{ antialias: true }}
-      camera={{
-        position: [0, 0, 14],
-        zoom: 70,
-        near: 0.1,
-        far: 100,
-      }}
       className="game-canvas"
     >
+      <SceneCameras />
       <ResponsiveCamera />
+      <ExplorerControls />
       <BoardScene />
     </Canvas>
   )

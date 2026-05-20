@@ -206,6 +206,34 @@ p {
   height: 100%;
 }
 
+.camera-explore .game-canvas {
+  cursor: grab;
+}
+
+.camera-explore .game-canvas:active {
+  cursor: grabbing;
+}
+
+.explore-view {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, transparent 0 48%, rgba(7, 10, 8, 0.08) 100%);
+}
+
+.explore-view span {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.26),
+    0 0 18px rgba(255, 255, 255, 0.28);
+}
+
 .hud-panel {
   display: flex;
   flex-direction: column;
@@ -593,6 +621,10 @@ p {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
+}
+
+.camera-toggle {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .segmented button {

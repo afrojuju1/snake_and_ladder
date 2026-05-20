@@ -11,7 +11,7 @@ export function ResponsiveCamera() {
   const phase = useGameStore((state) => state.phase)
 
   useEffect(() => {
-    if (!('zoom' in camera)) {
+    if (cameraMode === 'explore' || !('zoom' in camera)) {
       return
     }
 
